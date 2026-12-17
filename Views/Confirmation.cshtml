@@ -1,0 +1,91 @@
+﻿@model CYBERTRACE.Models.ViewModels.ReportConfirmationViewModel
+
+@{
+    ViewData["Title"] = "Report Submitted";
+}
+
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+
+            <div class="report-start-card text-center p-4 p-md-5">
+
+                <div class="mb-4">
+                    <div class="display-3 text-success">
+                        <i class="bi bi-check-circle-fill"></i>
+                    </div>
+                </div>
+
+                <span class="eyebrow">CYBERTRACE / SUBMISSION COMPLETE</span>
+
+                <h1 class="mt-3 mb-3">
+                    Your report has been submitted.
+                </h1>
+
+                <p class="text-muted">
+                    Thank you for providing the information.
+                    Your report has been recorded in the CYBERTRACE system.
+                </p>
+
+                <hr class="my-4">
+
+                <div class="bg-light rounded p-4 mb-4">
+
+                    <p class="text-muted mb-2">
+                        YOUR REPORT REFERENCE NUMBER
+                    </p>
+
+                    <h3 class="fw-bold text-success">
+                        @Model.ReferenceNumber
+                    </h3>
+
+                    <p class="small text-muted mb-0">
+                        Keep this reference number for your records.
+                    </p>
+
+                </div>
+
+                <div class="row text-start mb-4">
+
+                    <div class="col-sm-6 mb-3">
+                        <span class="text-muted small">
+                            Submission date (UTC)
+                        </span>
+                        <p class="fw-semibold mb-0">
+                            @Model.SubmittedAtUtc.ToString("dd MMM yyyy, hh:mm tt")
+                        </p>
+                    </div>
+
+                    <div class="col-sm-6 mb-3">
+                        <span class="text-muted small">
+                            Evidence files attached
+                        </span>
+                        <p class="fw-semibold mb-0">
+                            @Model.EvidenceCount
+                        </p>
+                    </div>
+
+                </div>
+
+                <div class="report-notice text-start mb-4">
+                    <strong>Important information</strong>
+                    <p class="mb-0 mt-2">
+                        This reference number confirms submission only.
+                        It does not provide access to private report details
+                        or represent an official police complaint or FIR.
+                        CYBERTRACE is a community reporting and documentation
+                        platform.
+                    </p>
+                </div>
+
+                <a asp-controller="Home"
+                   asp-action="Index"
+                   class="btn primary-button">
+                    Return to Home
+                </a>
+
+            </div>
+
+        </div>
+    </div>
+</div>

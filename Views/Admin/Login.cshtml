@@ -1,0 +1,76 @@
+﻿@model CYBERTRACE.Models.ViewModels.AdminLoginViewModel
+
+@{
+    ViewData["Title"] = "Admin Login";
+}
+
+<section class="page-header">
+    <div class="container">
+        <span class="eyebrow">RESTRICTED ACCESS</span>
+        <h1>Administrator Login</h1>
+        <p>Authorised personnel only.</p>
+    </div>
+</section>
+
+<section class="intro-section">
+    <div class="container">
+        <div class="cyber-card" style="max-width: 480px; margin: auto;">
+
+            <form asp-controller="Admin"
+                  asp-action="Login"
+                  method="post">
+
+                @Html.AntiForgeryToken()
+
+                <div asp-validation-summary="ModelOnly"
+                     class="text-danger mb-3">
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="Username" class="form-label">
+                        Username
+                    </label>
+
+                    <input asp-for="Username"
+                           class="form-control"
+                           autocomplete="username"
+                           placeholder="Enter administrator username" />
+
+                    <span asp-validation-for="Username"
+                          class="text-danger">
+                    </span>
+                </div>
+
+                <div class="mb-4">
+                    <label asp-for="Password" class="form-label">
+                        Password
+                    </label>
+
+                    <input asp-for="Password"
+                           class="form-control"
+                           autocomplete="current-password"
+                           placeholder="Enter administrator password" />
+
+                    <span asp-validation-for="Password"
+                          class="text-danger">
+                    </span>
+                </div>
+
+                <button type="submit"
+                        class="btn primary-button w-100">
+                    Sign In
+                </button>
+
+            </form>
+
+            <p class="small text-muted mt-3 mb-0">
+                This area is restricted to authorised CYBERTRACE administrators.
+            </p>
+
+        </div>
+    </div>
+</section>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

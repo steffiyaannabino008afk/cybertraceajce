@@ -1,0 +1,139 @@
+@model CYBERTRACE.Models.ViewModels.TrackReportViewModel
+@{
+    ViewData["Title"] = "Track a Report";
+}
+
+<section class="page-header">
+    <div class="container">
+        <span class="eyebrow">REPORT TRACKING</span>
+        <h1>Track your incident report.</h1>
+        <p>
+            Enter your Report Reference Number and Verification Code to view the current review status.
+            For your privacy, personal details, uploaded evidence, and internal officer notes are never shown here.
+        </p>
+    </div>
+</section>
+
+<section class="intro-section">
+    <div class="container">
+        <div class="row g-4">
+            <div class="col-lg-6">
+                <div class="cyber-card">
+                    <span class="eyebrow">LOOKUP</span>
+                    <h2 class="h4 fw-bold mt-2 mb-3">Check report status</h2>
+
+                    <form asp-controller="Tracking" asp-action="Index" method="post" novalidate>
+                        @Html.AntiForgeryToken()
+
+                        <div asp-validation-summary="ModelOnly" class="text-danger small mb-3"></div>
+
+                        <div class="mb-3">
+                            <label asp-for="ReferenceNumber" class="form-label fw-semibold"></label>
+                            <input asp-for="ReferenceNumber" class="form-control"
+                                   placeholder="Example: CT-2026-849201"
+                                   autocomplete="off" />
+                            <span asp-validation-for="ReferenceNumber" class="text-danger small"></span>
+                        </div>
+
+                        <div class="mb-4">
+                            <label asp-for="VerificationCode" class="form-label fw-semibold"></label>
+                            <input asp-for="VerificationCode" class="form-control"
+                                   placeholder="Enter the verification code shown after submission"
+                                   autocomplete="off" />
+                            <span asp-validation-for="VerificationCode" class="text-danger small"></span>
+                            <small class="text-muted d-block mt-1">
+                                Both anonymous and contact-based reports receive a verification code upon submission.
+                            </small>
+                        </div>
+
+                        <button type="submit" class="btn primary-button w-100">
+                            Check Status
+                        </button>
+                    </form>
+
+                    @if (Model.HasSearched && !Model.IsFound && !string.IsNullOrEmpty(Model.ErrorMessage))
+                    {
+                        <div class="mt-4 p-3 rounded border" style="border-color: var(--error) !important; background: rgba(181, 71, 71, 0.06);">
+                            <strong style="color: var(--error);">Report Not Found</strong>
+                            <p class="mb-0 mt-1 small text-muted">@Model.ErrorMessage</p>
+                        </div>
+                    }
+                </div>
+            </div>
+
+            <div class="col-lg-6">
+                @if (Model.HasSearched && Model.IsFound)
+                {
+                    <div class="cyber-card">
+                        <span class="eyebrow">REPORT STATUS</span>
+                        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mt-2 mb-3">
+                            <h2 class="h4 fw-bold mb-0">@Model.ReferenceNumber</h2>
+                            <span class="status-badge status-info">@Model.CurrentStatus</span>
+                        </div>
+
+                        <div class="row g-3 mb-3 small text-muted">
+                            <div class="col-sm-6">
+                                <strong>Submitted (UTC):</strong><br />
+                                @(Model.SubmittedAtUtc?.ToString("yyyy-MM-dd HH:mm") ?? "—")
+                            </div>
+                            <div class="col-sm-6">
+                                <strong>Last Updated (UTC):</strong><br />
+                                @(Model.LastUpdatedAtUtc?.ToString("yyyy-MM-dd HH:mm") ?? "—")
+                            </div>
+                        </div>
+
+                        @if (!string.IsNullOrWhiteSpace(Model.PublicUpdateNote))
+                        {
+                            <div class="report-notice mb-3">
+                                <strong>Latest Public Update</strong>
+                                <p>@Model.PublicUpdateNote</p>
+                            </div>
+                        }
+
+                        @if (Model.StatusTimeline.Any())
+                        {
+                            <h3 class="h6 fw-bold mt-4 mb-3">Status History</h3>
+                            <ul class="list-unstyled mb-0">
+                                @foreach (var step in Model.StatusTimeline)
+                                {
+                                    <li class="pb-3 mb-3 border-bottom">
+                                        <div class="d-flex justify-content-between align-items-center">
+                                            <strong class="small" style="color: var(--forest);">@step.Status</strong>
+                                            <span class="small text-muted">@step.ChangedAtUtc.ToString("yyyy-MM-dd HH:mm") UTC</span>
+                                        </div>
+                                        @if (!string.IsNullOrWhiteSpace(step.PublicNote))
+                                        {
+                                            <p class="small text-muted mb-0 mt-1">@step.PublicNote</p>
+                                        }
+                                    </li>
+                                }
+                            </ul>
+                        }
+                    </div>
+                }
+                else
+                {
+                    <div class="cyber-card h-100">
+                        <span class="eyebrow">STATUS GUIDE</span>
+                        <h2 class="h4 fw-bold mt-2 mb-3">Possible report statuses</h2>
+                        <p class="text-muted small">
+                            As an authorised officer reviews your report, its status moves through these stages:
+                        </p>
+                        <ul class="list-unstyled mb-0 small">
+                            <li class="mb-2"><span class="status-badge status-neutral me-2">Submitted</span> Report received and queued for initial review.</li>
+                            <li class="mb-2"><span class="status-badge status-info me-2">Under Initial Review</span> Officer is performing an initial triage check.</li>
+                            <li class="mb-2"><span class="status-badge status-info me-2">Under Review</span> Report details and evidence are being assessed.</li>
+                            <li class="mb-2"><span class="status-badge status-warning me-2">Additional Information Requested</span> Clarifying details may be needed.</li>
+                            <li class="mb-2"><span class="status-badge status-success me-2">Action Recorded</span> Guidance or follow-up action has been documented.</li>
+                            <li class="mb-0"><span class="status-badge status-neutral me-2">Closed</span> Review is complete and the record is archived.</li>
+                        </ul>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</section>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

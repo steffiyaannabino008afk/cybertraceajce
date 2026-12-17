@@ -1,0 +1,139 @@
+@model CYBERTRACE.Models.ViewModels.ReportConfirmationViewModel
+
+@{
+    ViewData["Title"] = "Report Submitted";
+}
+
+<section class="page-header">
+    <div class="container">
+        <span class="eyebrow">SUBMISSION CONFIRMED</span>
+
+        <h1>Your incident report has been recorded.</h1>
+
+        <p>
+            Save your Reference Number and Verification Code below.
+            You will need both to check the status of your report.
+        </p>
+    </div>
+</section>
+
+<section class="intro-section">
+    <div class="container">
+        <div class="cyber-card" style="max-width: 760px;">
+
+            <div class="d-flex align-items-center gap-2 mb-3">
+                <span class="status-badge status-success">Submitted</span>
+
+                <span class="small text-muted">
+                    @Model.SubmittedAtUtc.ToString("yyyy-MM-dd HH:mm") UTC
+                </span>
+            </div>
+
+            <div class="row g-3 my-2">
+
+                <div class="col-sm-6">
+                    <div class="p-3 rounded border"
+                         style="background: var(--cream); border-color: var(--border) !important;">
+
+                        <small class="text-muted d-block">
+                            Report Reference Number
+                        </small>
+
+                        <strong class="fs-5"
+                                style="color: var(--forest); letter-spacing: 0.5px;">
+                            @Model.ReferenceNumber
+                        </strong>
+
+                        <button type="button"
+                                class="btn secondary-button btn-sm mt-2 copy-button"
+                                data-copy="@Model.ReferenceNumber">
+                            Copy Reference
+                        </button>
+                    </div>
+                </div>
+
+                <div class="col-sm-6">
+                    <div class="p-3 rounded border"
+                         style="background: var(--cream); border-color: var(--border) !important;">
+
+                        <small class="text-muted d-block">
+                            Private Verification Code
+                        </small>
+
+                        <strong class="fs-5"
+                                style="color: var(--forest); letter-spacing: 0.5px;">
+                            @Model.VerificationCode
+                        </strong>
+
+                        <button type="button"
+                                class="btn secondary-button btn-sm mt-2 copy-button"
+                                data-copy="@Model.VerificationCode">
+                            Copy Verification Code
+                        </button>
+                    </div>
+                </div>
+
+            </div>
+
+            <p id="copyMessage" class="small mt-2" role="status" aria-live="polite"></p>
+
+            <div class="report-notice mt-4">
+                <strong>Important: Save your verification code.</strong>
+
+                <p class="mb-0">
+                    This code is displayed only after submission.
+                    CYBERTRACE does not store the original code in the database.
+                    If you lose it, you may not be able to access private report tracking.
+                </p>
+            </div>
+
+            <p class="small text-muted mt-3">
+                Evidence files recorded:
+                <strong>@Model.EvidenceCount</strong>
+            </p>
+
+            <div class="report-notice mt-4">
+                <strong>How to track your report</strong>
+
+                <p class="mb-0">
+                    Visit the Track Report page and enter both credentials.
+                    Tracking will show only permitted report status information,
+                    never private contact details or evidence.
+                </p>
+            </div>
+
+            <div class="d-flex flex-wrap gap-3 mt-4">
+
+                <a asp-controller="Tracking"
+                   asp-action="Index"
+                   class="btn primary-button">
+                    Track This Report
+                </a>
+
+                <a asp-controller="Home"
+                   asp-action="Index"
+                   class="btn secondary-button">
+                    Return Home
+                </a>
+
+            </div>
+
+        </div>
+    </div>
+</section>
+
+<script>
+    document.querySelectorAll(".copy-button").forEach(button => {
+        button.addEventListener("click", async () => {
+            const value = button.dataset.copy;
+            const message = document.getElementById("copyMessage");
+
+            try {
+                await navigator.clipboard.writeText(value);
+                message.textContent = "Copied successfully.";
+            } catch {
+                message.textContent = "Copy was unavailable. Please select and copy the value manually.";
+            }
+        });
+    });
+</script>

@@ -1,0 +1,42 @@
+<div class="report-start-card workflow-step" id="step6" hidden>
+
+    <span class="eyebrow">STEP 06 / REVIEW AND SUBMIT</span>
+
+    <h2>Review your report before submitting.</h2>
+
+    <p>
+        Please verify your details below. You can return to any previous step to make changes
+        before submitting.
+    </p>
+
+    <div id="reviewSummaryContainer" class="mt-4"></div>
+
+    <hr class="my-4">
+
+    <div class="form-check mb-3">
+        <input class="form-check-input" type="checkbox" id="confirmAccuracy" name="ConfirmAccuracy" value="true">
+        <label class="form-check-label fw-semibold" for="confirmAccuracy">
+            I confirm that the information provided is accurate to the best of my knowledge
+            and does not include passwords, OTPs, PINs, CVVs, or recovery codes.
+        </label>
+    </div>
+
+    <p id="confirmError" class="text-danger small fw-semibold" hidden>
+        Please confirm the statement above before submitting your report.
+    </p>
+
+    <div class="workflow-buttons">
+        <button type="button"
+                class="btn secondary-button"
+                onclick="goToStep(5)">
+            &larr; Back to Evidence
+        </button>
+
+        <button type="submit"
+                id="submitReportBtn"
+                class="btn primary-button">
+            Submit Report
+        </button>
+    </div>
+
+</div>

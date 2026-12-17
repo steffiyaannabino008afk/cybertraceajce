@@ -1,0 +1,107 @@
+﻿<div class="report-start-card workflow-step" id="step5" hidden>
+
+    <span class="eyebrow">STEP 05 / EVIDENCE</span>
+
+    <h2>Supporting evidence</h2>
+
+    <p>
+        Upload files that may help the reviewing officer understand and assess the incident.
+    </p>
+
+    <div class="report-notice">
+        <strong>Evidence handling and privacy</strong>
+        <p>
+            Upload only files relevant to this incident. Never upload passwords, OTPs, PINs, or recovery codes.
+            Files are validated and stored outside public web folders upon submission.
+        </p>
+    </div>
+
+    <hr class="my-4">
+
+    <h3 class="h5 fw-bold">Add supporting files</h3>
+
+    <p class="text-muted">
+        Select up to 5 files. Maximum size: 25 MB per file.
+    </p>
+
+    <div class="mb-4">
+        <label for="evidencePickerInput" class="form-label fw-semibold">
+            Choose evidence files
+        </label>
+
+        <input type="file"
+               id="evidencePickerInput"
+               class="form-control"
+               multiple
+               accept=".jpg,.jpeg,.png,.webp,.pdf,.txt,.mp4">
+
+        <!-- Hidden file input synced via DataTransfer on submit -->
+        <input type="file"
+               id="evidenceSubmitInput"
+               name="EvidenceFiles"
+               multiple
+               hidden>
+
+        <small class="text-muted">
+            Accepted formats: JPG, JPEG, PNG, WEBP, PDF, TXT, and MP4.
+        </small>
+    </div>
+
+    <p id="evidenceError" class="text-danger small fw-semibold" hidden></p>
+
+    <hr class="my-4">
+
+    <h3 class="h5 fw-bold">Selected evidence</h3>
+
+    <p class="text-muted">
+        You can add a short description for each file or remove files before submitting.
+    </p>
+
+    <div id="evidenceFilesList">
+        <p class="text-muted">No files selected yet.</p>
+    </div>
+
+    <div id="evidenceDescriptionsContainer" hidden></div>
+
+    <hr class="my-4">
+
+    <h3 class="h5 fw-bold">If you cannot provide evidence</h3>
+
+    <p class="text-muted">
+        Evidence is encouraged but not compulsory. Select a reason if you have no files to attach.
+    </p>
+
+    <div class="mb-4">
+        <label for="evidenceReason" class="form-label fw-semibold">
+            Reason for not providing evidence
+        </label>
+
+        <select id="evidenceReason" name="EvidenceReasonIfNone" class="form-select">
+            <option value="">Select a reason</option>
+            <option value="not-available">Evidence is not available</option>
+            <option value="not-preserved">Evidence was not saved</option>
+            <option value="will-provide-later">I may provide evidence later</option>
+            <option value="not-applicable">Evidence is not applicable</option>
+            <option value="prefer-not-to-share">I prefer not to upload files now</option>
+        </select>
+    </div>
+
+    <p id="evidenceReasonError" class="text-danger small fw-semibold" hidden>
+        Please attach at least one file or select a reason for not providing evidence.
+    </p>
+
+    <div class="workflow-buttons">
+        <button type="button"
+                class="btn secondary-button"
+                onclick="goToStep(4)">
+            &larr; Back
+        </button>
+
+        <button type="button"
+                class="btn primary-button"
+                onclick="continueFromEvidence()">
+            Continue to Review &rarr;
+        </button>
+    </div>
+
+</div>

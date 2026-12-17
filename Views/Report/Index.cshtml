@@ -1,0 +1,1090 @@
+﻿@model CYBERTRACE.Models.ViewModels.ReportSubmissionViewModel
+
+@{
+    ViewData["Title"] = "Report an Incident";
+}
+
+<section class="report-hero">
+    <div class="container">
+        <span class="eyebrow">CYBERTRACE / REPORTING</span>
+        <h1>Let's document what happened.</h1>
+        <p>
+            Answer a few guided questions to help create a clear
+            and organized record of the incident.
+        </p>
+    </div>
+</section>
+
+<section class="report-content">
+    <div class="container">
+
+        <div class="report-notice">
+            <strong>Before you begin</strong>
+            <p>
+                Never share passwords, OTPs, PINs, CVVs, or account recovery codes.
+                Only provide information relevant to the incident.
+            </p>
+        </div>
+
+        @if (!ViewData.ModelState.IsValid)
+        {
+            <div class="report-start-card mb-4" style="border-color: var(--error); background: rgba(181, 71, 71, 0.05);">
+                <strong style="color: var(--error);">Please review the validation errors below:</strong>
+                <div asp-validation-summary="All" class="text-danger small mt-2 mb-0"></div>
+            </div>
+        }
+
+        @if (TempData["Stage4Notice"] is string stageNotice)
+        {
+            <div class="report-start-card mb-4" style="border-color: var(--info); background: rgba(65, 107, 140, 0.06);">
+                <strong style="color: var(--info);">Validation Passed (Database Pending Stage 5)</strong>
+                <p class="small text-muted mt-1 mb-0">@stageNotice</p>
+            </div>
+        }
+
+        <div class="report-progress">
+            <span id="stepLabel">STEP 01 OF 06</span>
+            <div class="progress-track">
+                <div id="progressFill"></div>
+            </div>
+        </div>
+
+        <form id="incidentReportForm"
+              asp-controller="Report"
+              asp-action="Submit"
+              method="post"
+              enctype="multipart/form-data"
+              novalidate>
+
+            @Html.AntiForgeryToken()
+
+            <!-- STEP 1: REPORTING METHOD -->
+
+            <div class="report-start-card workflow-step" id="step1">
+
+                <span class="eyebrow">STEP 01 / REPORTING METHOD</span>
+                <h2>How would you like to report?</h2>
+                <p>Contact details are optional. You may report anonymously.</p>
+
+                <div class="subject-options">
+
+                    <label class="subject-option">
+                        <input type="radio" name="ReportMethod" value="anonymous" checked>
+                        <span class="subject-radio-content">
+                            <strong>Anonymous report</strong>
+                            <small>Submit without providing your name, email, or phone number.</small>
+                        </span>
+                    </label>
+
+                    <label class="subject-option">
+                        <input type="radio" name="ReportMethod" value="contact">
+                        <span class="subject-radio-content">
+                            <strong>Report with contact details</strong>
+                            <small>Optionally provide contact information if you would like follow-up.</small>
+                        </span>
+                    </label>
+
+                </div>
+
+                <div id="contactDetailsFields"
+                     class="mt-4 p-3 rounded border"
+                     style="background: var(--cream); border-color: var(--border) !important;"
+                     hidden>
+
+                    <h3 class="h6 fw-bold mb-3">Optional Contact Details</h3>
+
+                    <div class="row g-3">
+
+                        <div class="col-md-4">
+                            <label for="contactName" class="form-label small fw-semibold">Name (optional)</label>
+                            <input type="text" id="contactName" name="ContactName"
+                                   class="form-control" maxlength="120" placeholder="Your name">
+                        </div>
+
+                        <div class="col-md-4">
+                            <label for="contactEmail" class="form-label small fw-semibold">Email (optional)</label>
+                            <input type="email" id="contactEmail" name="ContactEmail"
+                                   class="form-control" maxlength="160" placeholder="name@example.com">
+                        </div>
+
+                        <div class="col-md-4">
+                            <label for="contactPhone" class="form-label small fw-semibold">Phone number (optional)</label>
+                            <input type="tel" id="contactPhone" name="ContactPhone"
+                                   class="form-control" maxlength="30" placeholder="Optional phone number">
+                        </div>
+
+                    </div>
+                </div>
+
+                <button type="button"
+                        class="btn primary-button continue-button"
+                        onclick="goToStep(2)">
+                    Continue &rarr;
+                </button>
+
+            </div>
+
+
+            <!-- STEP 2: REPORTING SUBJECT -->
+
+            <div class="report-start-card workflow-step" id="step2" hidden>
+
+                <span class="eyebrow">STEP 02 / REPORTING SUBJECT</span>
+                <h2>Who is this report about?</h2>
+                <p>Choose the option that best describes the situation. No college ID or institutional email is required.</p>
+
+                <div class="subject-options">
+
+                    <label class="subject-option">
+                        <input type="radio" name="ReportSubject" value="myself" checked>
+                        <span class="subject-radio-content">
+                            <strong>Myself</strong>
+                            <small>I am reporting an incident that directly affected me.</small>
+                        </span>
+                    </label>
+
+                    <label class="subject-option">
+                        <input type="radio" name="ReportSubject" value="someone-else">
+                        <span class="subject-radio-content">
+                            <strong>Someone else</strong>
+                            <small>I am helping another person document an incident.</small>
+                        </span>
+                    </label>
+
+                    <label class="subject-option">
+                        <input type="radio" name="ReportSubject" value="community">
+                        <span class="subject-radio-content">
+                            <strong>A community or group</strong>
+                            <small>Multiple people or a community group were affected.</small>
+                        </span>
+                    </label>
+
+                </div>
+
+                <div id="someoneElseFields"
+                     class="mt-4 p-3 rounded border"
+                     style="background: var(--cream); border-color: var(--border) !important;"
+                     hidden>
+
+                    <h3 class="h6 fw-bold mb-3">Context (Optional)</h3>
+
+                    <div class="mb-3">
+                        <label for="subjectRelationship" class="form-label small fw-semibold">
+                            Relationship to the affected person
+                        </label>
+                        <input type="text" id="subjectRelationship" name="SubjectRelationship"
+                               class="form-control" maxlength="100"
+                               placeholder="Example: Friend, classmate, family member, colleague">
+                    </div>
+
+                    <div>
+                        <label for="subjectContextNote" class="form-label small fw-semibold">
+                            Additional context
+                        </label>
+                        <textarea id="subjectContextNote" name="SubjectContextNote"
+                                  class="form-control" rows="2" maxlength="500"
+                                  placeholder="Optional. Note if the affected person is aware you are documenting this."></textarea>
+                    </div>
+
+                </div>
+
+                <div id="communityFields"
+                     class="mt-4 p-3 rounded border"
+                     style="background: var(--cream); border-color: var(--border) !important;"
+                     hidden>
+
+                    <h3 class="h6 fw-bold mb-3">Community or Group Context (Optional)</h3>
+
+                    <div class="row g-3">
+
+                        <div class="col-md-8">
+                            <label for="communityGroupName" class="form-label small fw-semibold">
+                                Group or community description
+                            </label>
+                            <input type="text" id="communityGroupName" name="CommunityGroupName"
+                                   class="form-control" maxlength="150"
+                                   placeholder="Example: Student club chat, study group, local forum">
+                        </div>
+
+                        <div class="col-md-4">
+                            <label for="communityAffectedCount" class="form-label small fw-semibold">
+                                Approx. people affected
+                            </label>
+                            <input type="number" id="communityAffectedCount"
+                                   name="CommunityAffectedCount"
+                                   class="form-control" min="1" placeholder="Optional">
+                        </div>
+
+                    </div>
+                </div>
+
+                <div class="workflow-buttons">
+                    <button type="button" class="btn secondary-button" onclick="goToStep(1)">
+                        &larr; Back
+                    </button>
+
+                    <button type="button" class="btn primary-button" onclick="goToStep(3)">
+                        Continue &rarr;
+                    </button>
+                </div>
+
+            </div>
+
+
+            <!-- STEP 3: INCIDENT CATEGORIES -->
+
+            <div class="report-start-card workflow-step" id="step3" hidden>
+
+                <span class="eyebrow">STEP 03 / INCIDENT CATEGORY</span>
+                <h2>What type of incident happened?</h2>
+                <p>Select all categories that apply.</p>
+
+                <div class="subject-options">
+
+                    <label class="subject-option">
+                        <input type="checkbox" name="SelectedCategories" value="phishing">
+                        <span class="subject-radio-content">
+                            <strong>Phishing</strong>
+                            <small>Suspicious links, deceptive emails, SMS, or messages.</small>
+                        </span>
+                    </label>
+
+                    <label class="subject-option">
+                        <input type="checkbox" name="SelectedCategories" value="financial-fraud">
+                        <span class="subject-radio-content">
+                            <strong>Financial Fraud</strong>
+                            <small>Unauthorized transactions or online payment scams.</small>
+                        </span>
+                    </label>
+
+                    <label class="subject-option">
+                        <input type="checkbox" name="SelectedCategories" value="fake-website">
+                        <span class="subject-radio-content">
+                            <strong>Fake Website</strong>
+                            <small>Impersonation websites or suspicious applications.</small>
+                        </span>
+                    </label>
+
+                    <label class="subject-option">
+                        <input type="checkbox" name="SelectedCategories" value="account-compromise">
+                        <span class="subject-radio-content">
+                            <strong>Account Compromise</strong>
+                            <small>Unauthorized access to an online account.</small>
+                        </span>
+                    </label>
+
+                    <label class="subject-option">
+                        <input type="checkbox" name="SelectedCategories" value="harassment">
+                        <span class="subject-radio-content">
+                            <strong>Cyberbullying / Online Harassment</strong>
+                            <small>Threatening, abusive, or repeated unwanted online contact.</small>
+                        </span>
+                    </label>
+
+                    <label class="subject-option">
+                        <input type="checkbox" name="SelectedCategories" value="identity-misuse">
+                        <span class="subject-radio-content">
+                            <strong>Identity Misuse</strong>
+                            <small>Someone pretending to be another person or organisation online.</small>
+                        </span>
+                    </label>
+
+                    <label class="subject-option">
+                        <input type="checkbox" name="SelectedCategories" value="other">
+                        <span class="subject-radio-content">
+                            <strong>Other Cyber Incident</strong>
+                            <small>Something not covered by the categories above.</small>
+                        </span>
+                    </label>
+
+                </div>
+
+                <p id="categoryError" class="text-danger small fw-semibold mt-3" hidden>
+                    Please select at least one incident category.
+                </p>
+
+                <div class="workflow-buttons">
+                    <button type="button" class="btn secondary-button" onclick="goToStep(2)">
+                        &larr; Back
+                    </button>
+
+                    <button type="button" class="btn primary-button" onclick="continueToDetails()">
+                        Continue &rarr;
+                    </button>
+                </div>
+
+            </div>
+
+
+            <!-- STEP 4: INCIDENT DETAILS -->
+
+            <div class="report-start-card workflow-step" id="step4" hidden>
+
+                <span class="eyebrow">STEP 04 / INCIDENT DETAILS</span>
+                <h2>Tell us everything you can.</h2>
+
+                <p>
+                    Even small details help the reviewing officer understand the incident.
+                    Indicate when something is unknown or approximate.
+                </p>
+
+                <div class="report-footer-note">
+                    <strong>Selected categories</strong>
+                    <div id="selectedCategories" class="selected-categories"></div>
+                </div>
+
+
+                <!-- A. DATE AND TIME -->
+
+                <hr class="my-4">
+                <span class="eyebrow">SECTION A</span>
+                <h3 class="h5 fw-bold mt-2">Incident date and time</h3>
+
+                <div class="row g-3 mt-1">
+
+                    <div class="col-md-6">
+                        <label for="incidentDate" class="form-label fw-semibold">
+                            Date of incident *
+                        </label>
+                        <input type="date" id="incidentDate" name="IncidentDate" class="form-control">
+                        <small class="text-muted">Enter the date when the incident first occurred.</small>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label for="incidentTime" class="form-label fw-semibold">
+                            Approximate time (optional)
+                        </label>
+                        <input type="time" id="incidentTime" name="IncidentTime" class="form-control">
+                    </div>
+
+                </div>
+
+                <div class="form-check my-3">
+                    <input type="checkbox" class="form-check-input"
+                           id="dateUnknown" name="DateUnknown" value="true">
+                    <label class="form-check-label" for="dateUnknown">
+                        I don't know the incident date.
+                    </label>
+                </div>
+
+                <div class="row g-3 mb-3">
+
+                    <div class="col-md-6">
+                        <label for="timeZone" class="form-label fw-semibold">Time zone</label>
+                        <select id="timeZone" name="TimeZone" class="form-select">
+                            <option value="Asia/Kolkata" selected>India Standard Time (IST)</option>
+                            <option value="UTC">UTC</option>
+                            <option value="Other">Other / Not sure</option>
+                        </select>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label for="approximateDateTimeNote" class="form-label fw-semibold">
+                            Approximate date/time note (optional)
+                        </label>
+                        <input type="text" id="approximateDateTimeNote"
+                               name="ApproximateDateTimeNote"
+                               class="form-control" maxlength="300"
+                               placeholder="Example: Around mid-afternoon on a weekday">
+                    </div>
+
+                </div>
+
+
+                <!-- B. PLATFORM / SERVICE -->
+
+                <hr class="my-4">
+                <span class="eyebrow">SECTION B</span>
+                <h3 class="h5 fw-bold mt-2">Platform or service involved</h3>
+
+                <div class="mb-3 mt-3">
+                    <label for="platformOption" class="form-label fw-semibold">
+                        Platform or service *
+                    </label>
+
+                    <select id="platformOption" name="PlatformOption" class="form-select">
+                        <option value="">Select a platform or service</option>
+                        <option value="WhatsApp">WhatsApp</option>
+                        <option value="Instagram">Instagram</option>
+                        <option value="Facebook">Facebook</option>
+                        <option value="Telegram">Telegram</option>
+                        <option value="Email">Email</option>
+                        <option value="Banking platform">Banking platform</option>
+                        <option value="Website">Website</option>
+                        <option value="Other">Other</option>
+                    </select>
+                </div>
+
+                <div id="platformOtherWrap" class="mb-3" hidden>
+                    <label for="platformOtherName" class="form-label fw-semibold">
+                        Specify other platform or service *
+                    </label>
+                    <input type="text" id="platformOtherName"
+                           name="PlatformOtherName"
+                           class="form-control" maxlength="120"
+                           placeholder="Example: Discord, SMS, campus portal">
+                </div>
+
+                <div class="form-check mb-4">
+                    <input type="checkbox" class="form-check-input"
+                           id="platformUnknown" name="PlatformUnknown" value="true">
+                    <label class="form-check-label" for="platformUnknown">
+                        The platform or service is unknown.
+                    </label>
+                </div>
+
+                <div class="row g-3 mb-4">
+
+                    <div class="col-md-6">
+                        <label for="accountType" class="form-label fw-semibold">
+                            Account or service type (optional)
+                        </label>
+                        <select id="accountType" name="AccountType" class="form-select">
+                            <option value="">Select if applicable</option>
+                            <option>Personal social media account</option>
+                            <option>Email account</option>
+                            <option>Banking or payment account</option>
+                            <option>Shopping account</option>
+                            <option>Educational account</option>
+                            <option>Website or application</option>
+                            <option>Other</option>
+                        </select>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label for="accountIdentifier" class="form-label fw-semibold">
+                            Public username or handle (optional)
+                        </label>
+                        <input type="text" id="accountIdentifier"
+                               name="AccountIdentifier"
+                               class="form-control" maxlength="160"
+                               placeholder="Do not enter passwords or security codes.">
+                    </div>
+
+                </div>
+
+
+                <!-- C. DESCRIPTION -->
+
+                <hr class="my-4">
+                <span class="eyebrow">SECTION C</span>
+                <h3 class="h5 fw-bold mt-2">Incident description</h3>
+
+                <div class="mb-4 mt-3">
+                    <label for="incidentDescription" class="form-label fw-semibold">
+                        Describe what happened *
+                    </label>
+                    <textarea id="incidentDescription"
+                              name="IncidentDescription"
+                              class="form-control"
+                              rows="6"
+                              maxlength="8000"
+                              placeholder="Explain: What happened? How did you discover it? What communication or activity was involved? What happened afterwards?"></textarea>
+                    <small class="text-muted">
+                        Never include passwords, OTPs, PINs, CVVs, or recovery codes.
+                    </small>
+                </div>
+
+
+                <!-- D. TIMELINE -->
+
+                <hr class="my-4">
+                <span class="eyebrow">SECTION D</span>
+                <h3 class="h5 fw-bold mt-2">Incident timeline (optional)</h3>
+                <p class="text-muted small">Add key events in the order they occurred.</p>
+
+                <div id="timelineEntriesContainer" class="mb-3"></div>
+
+                <button type="button"
+                        class="btn secondary-button btn-sm"
+                        onclick="addTimelineEntry()">
+                    + Add Timeline Entry
+                </button>
+
+
+                <!-- E. CATEGORY-SPECIFIC QUESTIONS -->
+
+                <div id="phishingQuestions" hidden>
+
+                    <hr class="my-4">
+                    <span class="eyebrow">CATEGORY DETAILS</span>
+                    <h3 class="h5 fw-bold mt-2">Phishing</h3>
+
+                    <div class="mb-3 mt-3">
+                        <label for="messageChannel" class="form-label fw-semibold">
+                            Through which platform was it received?
+                        </label>
+                        <select id="messageChannel" name="PhishingChannel" class="form-select">
+                            <option value="">Select an option</option>
+                            <option>Email</option>
+                            <option>SMS / Text message</option>
+                            <option>WhatsApp</option>
+                            <option>Social media</option>
+                            <option>Phone call</option>
+                            <option>Other</option>
+                        </select>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="messageSender" class="form-label fw-semibold">
+                            Who appeared to send the message?
+                        </label>
+                        <input type="text" id="messageSender"
+                               name="PhishingSender"
+                               class="form-control" maxlength="160"
+                               placeholder="Example: bank, delivery service, unknown account">
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">
+                            Was a suspicious link or attachment received?
+                        </label>
+                        <div class="subject-options">
+                            <label class="subject-option">
+                                <input type="radio" name="PhishingHasLink" value="yes">
+                                <span class="subject-radio-content"><strong>Yes</strong></span>
+                            </label>
+                            <label class="subject-option">
+                                <input type="radio" name="PhishingHasLink" value="no">
+                                <span class="subject-radio-content"><strong>No</strong></span>
+                            </label>
+                            <label class="subject-option">
+                                <input type="radio" name="PhishingHasLink" value="unsure">
+                                <span class="subject-radio-content"><strong>Not sure</strong></span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Was the link opened?</label>
+                        <div class="subject-options">
+                            <label class="subject-option">
+                                <input type="radio" name="PhishingLinkOpened" value="yes">
+                                <span class="subject-radio-content"><strong>Yes</strong></span>
+                            </label>
+                            <label class="subject-option">
+                                <input type="radio" name="PhishingLinkOpened" value="no">
+                                <span class="subject-radio-content"><strong>No</strong></span>
+                            </label>
+                            <label class="subject-option">
+                                <input type="radio" name="PhishingLinkOpened" value="unsure">
+                                <span class="subject-radio-content"><strong>Not sure</strong></span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">
+                            Was any information shared?
+                        </label>
+                        <div class="subject-options">
+                            <label class="subject-option">
+                                <input type="radio" name="PhishingInfoShared" value="yes">
+                                <span class="subject-radio-content"><strong>Yes</strong></span>
+                            </label>
+                            <label class="subject-option">
+                                <input type="radio" name="PhishingInfoShared" value="no">
+                                <span class="subject-radio-content"><strong>No</strong></span>
+                            </label>
+                            <label class="subject-option">
+                                <input type="radio" name="PhishingInfoShared" value="unsure">
+                                <span class="subject-radio-content"><strong>Not sure</strong></span>
+                            </label>
+                        </div>
+                    </div>
+
+                </div>
+
+
+                <div id="financialQuestions" hidden>
+
+                    <hr class="my-4">
+                    <span class="eyebrow">CATEGORY DETAILS</span>
+                    <h3 class="h5 fw-bold mt-2">Financial Fraud</h3>
+
+                    <div class="mb-3 mt-3">
+                        <label class="form-label fw-semibold">Was money involved?</label>
+                        <div class="subject-options">
+                            <label class="subject-option">
+                                <input type="radio" name="FinancialMoneyLost" value="yes">
+                                <span class="subject-radio-content"><strong>Yes</strong></span>
+                            </label>
+                            <label class="subject-option">
+                                <input type="radio" name="FinancialMoneyLost" value="no">
+                                <span class="subject-radio-content"><strong>No</strong></span>
+                            </label>
+                            <label class="subject-option">
+                                <input type="radio" name="FinancialMoneyLost" value="unsure">
+                                <span class="subject-radio-content"><strong>Not sure</strong></span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-6">
+                            <label for="amountLost" class="form-label fw-semibold">
+                                Approximate amount
+                            </label>
+                            <input type="number" id="amountLost"
+                                   name="FinancialAmount"
+                                   class="form-control" min="0" step="0.01"
+                                   placeholder="Example: 1500">
+                        </div>
+
+                        <div class="col-md-6">
+                            <label for="financialTransactionDate" class="form-label fw-semibold">
+                                Transaction date
+                            </label>
+                            <input type="date" id="financialTransactionDate"
+                                   name="FinancialTransactionDate"
+                                   class="form-control">
+                        </div>
+                    </div>
+
+                    <div class="row g-3 mb-3">
+
+                        <div class="col-md-6">
+                            <label for="paymentMethod" class="form-label fw-semibold">
+                                Payment method
+                            </label>
+                            <select id="paymentMethod" name="FinancialPaymentMethod" class="form-select">
+                                <option value="">Select an option</option>
+                                <option>UPI</option>
+                                <option>Debit card</option>
+                                <option>Credit card</option>
+                                <option>Bank transfer</option>
+                                <option>Digital wallet</option>
+                                <option>Other</option>
+                            </select>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label for="transactionReference" class="form-label fw-semibold">
+                                Transaction reference (if safe to share)
+                            </label>
+                            <input type="text" id="transactionReference"
+                                   name="FinancialTransactionRef"
+                                   class="form-control" maxlength="120"
+                                   placeholder="Never enter full card/account numbers, PINs, or OTPs">
+                        </div>
+
+                    </div>
+                </div>
+
+
+                <div id="fakeWebsiteQuestions" hidden>
+
+                    <hr class="my-4">
+                    <span class="eyebrow">CATEGORY DETAILS</span>
+                    <h3 class="h5 fw-bold mt-2">Fake Website</h3>
+
+                    <div class="mb-3 mt-3">
+                        <label for="fakeSiteUrl" class="form-label fw-semibold">
+                            Website address (URL)
+                        </label>
+                        <input type="text" id="fakeSiteUrl" name="FakeSiteUrl"
+                               class="form-control" maxlength="300"
+                               placeholder="Example: https://...">
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="fakeSiteDiscovery" class="form-label fw-semibold">
+                            How was it discovered?
+                        </label>
+                        <input type="text" id="fakeSiteDiscovery"
+                               name="FakeSiteDiscovery"
+                               class="form-control" maxlength="200">
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="fakeSiteSuspicionReason" class="form-label fw-semibold">
+                            What made it suspicious?
+                        </label>
+                        <textarea id="fakeSiteSuspicionReason"
+                                  name="FakeSiteSuspicionReason"
+                                  class="form-control" rows="3" maxlength="500"></textarea>
+                    </div>
+
+                </div>
+
+
+                <div id="accountQuestions" hidden>
+
+                    <hr class="my-4">
+                    <span class="eyebrow">CATEGORY DETAILS</span>
+                    <h3 class="h5 fw-bold mt-2">Account Compromise</h3>
+
+                    <div class="mb-3 mt-3">
+                        <label for="affectedAccount" class="form-label fw-semibold">
+                            Which service was affected?
+                        </label>
+                        <input type="text" id="affectedAccount"
+                               name="AccountAffectedService"
+                               class="form-control" maxlength="160"
+                               placeholder="Example: Email, Instagram, college portal">
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">
+                            Is the account still accessible?
+                        </label>
+                        <div class="subject-options">
+                            <label class="subject-option">
+                                <input type="radio" name="AccountStillAccessible" value="yes">
+                                <span class="subject-radio-content"><strong>Yes</strong></span>
+                            </label>
+                            <label class="subject-option">
+                                <input type="radio" name="AccountStillAccessible" value="no">
+                                <span class="subject-radio-content"><strong>No</strong></span>
+                            </label>
+                            <label class="subject-option">
+                                <input type="radio" name="AccountStillAccessible" value="partial">
+                                <span class="subject-radio-content"><strong>Partially</strong></span>
+                            </label>
+                            <label class="subject-option">
+                                <input type="radio" name="AccountStillAccessible" value="unsure">
+                                <span class="subject-radio-content"><strong>Not sure</strong></span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="accountUnusualActivityNoticeTime" class="form-label fw-semibold">
+                            When was unusual activity noticed?
+                        </label>
+                        <input type="text" id="accountUnusualActivityNoticeTime"
+                               name="AccountUnusualActivityNoticeTime"
+                               class="form-control" maxlength="200">
+                    </div>
+
+                </div>
+
+
+                <div id="harassmentQuestions" hidden>
+
+                    <hr class="my-4">
+                    <span class="eyebrow">CATEGORY DETAILS</span>
+                    <h3 class="h5 fw-bold mt-2">Online Harassment</h3>
+
+                    <div class="mb-3 mt-3">
+                        <label for="harassmentPlatform" class="form-label fw-semibold">
+                            Which platform was involved?
+                        </label>
+                        <input type="text" id="harassmentPlatform"
+                               name="HarassmentPlatform"
+                               class="form-control" maxlength="120">
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="harassmentFrequency" class="form-label fw-semibold">
+                            Was the activity repeated?
+                        </label>
+                        <select id="harassmentFrequency" name="HarassmentFrequency" class="form-select">
+                            <option value="">Select an option</option>
+                            <option>One-time incident</option>
+                            <option>Repeated incidents</option>
+                            <option>Happening continuously</option>
+                            <option>Not sure</option>
+                        </select>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">
+                            Is there relevant evidence available?
+                        </label>
+                        <div class="subject-options">
+                            <label class="subject-option">
+                                <input type="radio" name="HarassmentHasEvidence" value="yes">
+                                <span class="subject-radio-content"><strong>Yes</strong></span>
+                            </label>
+                            <label class="subject-option">
+                                <input type="radio" name="HarassmentHasEvidence" value="no">
+                                <span class="subject-radio-content"><strong>No</strong></span>
+                            </label>
+                        </div>
+                    </div>
+
+                </div>
+
+
+                <div id="identityQuestions" hidden>
+
+                    <hr class="my-4">
+                    <span class="eyebrow">CATEGORY DETAILS</span>
+                    <h3 class="h5 fw-bold mt-2">Identity Misuse</h3>
+
+                    <div class="mb-3 mt-3">
+                        <label for="impersonatedIdentity" class="form-label fw-semibold">
+                            What type of impersonation occurred?
+                        </label>
+                        <select id="impersonatedIdentity"
+                                name="IdentityImpersonatedType"
+                                class="form-select">
+                            <option value="">Select an option</option>
+                            <option>Fake social media profile</option>
+                            <option>Impersonation via messaging/email</option>
+                            <option>Organisation or group impersonation</option>
+                            <option>Other / Not sure</option>
+                        </select>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="impersonationPlatform" class="form-label fw-semibold">
+                            Which platform was involved?
+                        </label>
+                        <input type="text" id="impersonationPlatform"
+                               name="IdentityPlatform"
+                               class="form-control" maxlength="120">
+                    </div>
+
+                </div>
+
+
+                <div id="otherQuestions" hidden>
+
+                    <hr class="my-4">
+                    <span class="eyebrow">CATEGORY DETAILS</span>
+                    <h3 class="h5 fw-bold mt-2">Other Cyber Incident</h3>
+
+                    <div class="mb-3 mt-3">
+                        <label for="otherIncidentDetails" class="form-label fw-semibold">
+                            Provide an explanation
+                        </label>
+                        <textarea id="otherIncidentDetails"
+                                  name="OtherIncidentDetails"
+                                  class="form-control" rows="4" maxlength="1500"></textarea>
+                    </div>
+
+                </div>
+
+
+                <!-- F. IMPACT AND CURRENT STATUS -->
+
+                <hr class="my-4">
+                <span class="eyebrow">SECTION E</span>
+                <h3 class="h5 fw-bold mt-2">Impact and current status</h3>
+
+                <div class="mb-4 mt-3">
+                    <label class="form-label fw-semibold">
+                        What impact did this incident have? *
+                    </label>
+                    <p class="text-muted small">Select all that apply.</p>
+
+                    <div class="subject-options">
+
+                        <label class="subject-option">
+                            <input type="checkbox" name="SelectedImpacts" value="financial">
+                            <span class="subject-radio-content"><strong>Financial loss</strong></span>
+                        </label>
+
+                        <label class="subject-option">
+                            <input type="checkbox" name="SelectedImpacts" value="privacy">
+                            <span class="subject-radio-content"><strong>Privacy concern</strong></span>
+                        </label>
+
+                        <label class="subject-option">
+                            <input type="checkbox" name="SelectedImpacts" value="account">
+                            <span class="subject-radio-content"><strong>Account access problem</strong></span>
+                        </label>
+
+                        <label class="subject-option">
+                            <input type="checkbox" name="SelectedImpacts" value="reputation">
+                            <span class="subject-radio-content"><strong>Reputation-related concern</strong></span>
+                        </label>
+
+                        <label class="subject-option">
+                            <input type="checkbox" name="SelectedImpacts" value="emotional">
+                            <span class="subject-radio-content"><strong>Emotional or personal impact</strong></span>
+                        </label>
+
+                        <label class="subject-option">
+                            <input type="checkbox" name="SelectedImpacts" value="none">
+                            <span class="subject-radio-content"><strong>No known impact</strong></span>
+                        </label>
+
+                        <label class="subject-option">
+                            <input type="checkbox" name="SelectedImpacts" value="other">
+                            <span class="subject-radio-content"><strong>Other</strong></span>
+                        </label>
+
+                    </div>
+                </div>
+
+                <div class="mb-4">
+                    <label class="form-label fw-semibold">
+                        Is the incident ongoing, stopped, or uncertain? *
+                    </label>
+
+                    <div class="subject-options">
+
+                        <label class="subject-option">
+                            <input type="radio" name="IncidentCurrentStatus" value="ongoing">
+                            <span class="subject-radio-content"><strong>Ongoing</strong></span>
+                        </label>
+
+                        <label class="subject-option">
+                            <input type="radio" name="IncidentCurrentStatus" value="stopped">
+                            <span class="subject-radio-content"><strong>Stopped</strong></span>
+                        </label>
+
+                        <label class="subject-option">
+                            <input type="radio" name="IncidentCurrentStatus" value="uncertain">
+                            <span class="subject-radio-content"><strong>Uncertain</strong></span>
+                        </label>
+
+                    </div>
+                </div>
+
+
+                <!-- G. ACTIONS ALREADY TAKEN -->
+
+                <hr class="my-4">
+                <span class="eyebrow">SECTION F</span>
+                <h3 class="h5 fw-bold mt-2">Actions already taken</h3>
+
+                <div class="subject-options mb-3">
+
+                    <label class="subject-option">
+                        <input type="checkbox" name="SelectedActionsTaken" value="contacted-platform">
+                        <span class="subject-radio-content"><strong>Contacted the platform</strong></span>
+                    </label>
+
+                    <label class="subject-option">
+                        <input type="checkbox" name="SelectedActionsTaken" value="contacted-bank">
+                        <span class="subject-radio-content"><strong>Contacted a bank or service provider</strong></span>
+                    </label>
+
+                    <label class="subject-option">
+                        <input type="checkbox" name="SelectedActionsTaken" value="changed-security">
+                        <span class="subject-radio-content"><strong>Changed account security settings</strong></span>
+                    </label>
+
+                    <label class="subject-option">
+                        <input type="checkbox" name="SelectedActionsTaken" value="blocked-account">
+                        <span class="subject-radio-content"><strong>Blocked or reported an account</strong></span>
+                    </label>
+
+                    <label class="subject-option">
+                        <input type="checkbox" name="SelectedActionsTaken" value="contacted-authority">
+                        <span class="subject-radio-content"><strong>Contacted another authority</strong></span>
+                    </label>
+
+                    <label class="subject-option">
+                        <input type="checkbox" name="SelectedActionsTaken" value="no-action">
+                        <span class="subject-radio-content"><strong>No action taken</strong></span>
+                    </label>
+
+                    <label class="subject-option">
+                        <input type="checkbox" name="SelectedActionsTaken" value="other">
+                        <span class="subject-radio-content"><strong>Other</strong></span>
+                    </label>
+
+                </div>
+
+                <div class="mb-3">
+                    <label for="actionsTakenDetails" class="form-label fw-semibold">
+                        Optional details about actions taken
+                    </label>
+                    <textarea id="actionsTakenDetails" name="ActionsTakenDetails"
+                              class="form-control" rows="3" maxlength="1500"></textarea>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label fw-semibold">
+                        Was the incident reported previously?
+                    </label>
+
+                    <div class="subject-options">
+
+                        <label class="subject-option">
+                            <input type="radio" name="ReportedElsewhere" value="yes">
+                            <span class="subject-radio-content"><strong>Yes</strong></span>
+                        </label>
+
+                        <label class="subject-option">
+                            <input type="radio" name="ReportedElsewhere" value="no">
+                            <span class="subject-radio-content"><strong>No</strong></span>
+                        </label>
+
+                        <label class="subject-option">
+                            <input type="radio" name="ReportedElsewhere" value="unsure">
+                            <span class="subject-radio-content"><strong>Not sure</strong></span>
+                        </label>
+
+                    </div>
+                </div>
+
+                <div class="mb-4">
+                    <label for="previousComplaint" class="form-label fw-semibold">
+                        If yes, where?
+                    </label>
+                    <textarea id="previousComplaint"
+                              name="PreviousReportDetails"
+                              class="form-control"
+                              rows="2"
+                              maxlength="1000"
+                              placeholder="Example: Bank helpline, platform support, local authority"></textarea>
+                </div>
+
+
+                <!-- H. ADDITIONAL INFORMATION -->
+
+                <hr class="my-4">
+                <span class="eyebrow">SECTION G</span>
+                <h3 class="h5 fw-bold mt-2">Additional information (optional)</h3>
+
+                <div class="mb-4 mt-3">
+                    <label for="additionalInformation" class="form-label fw-semibold">
+                        Anything else relevant
+                    </label>
+                    <textarea id="additionalInformation"
+                              name="AdditionalInformation"
+                              class="form-control"
+                              rows="3"
+                              maxlength="2000"></textarea>
+                </div>
+
+                <div id="detailsError" class="report-notice" hidden>
+                    <strong>Please check the following fields</strong>
+                    <p id="detailsErrorText"></p>
+                </div>
+
+                <!-- CORRECTED STEP 4 BUTTONS AND CLOSING TAGS -->
+
+                <div class="workflow-buttons">
+
+                    <button type="button"
+                            class="btn secondary-button"
+                            onclick="goToStep(3)">
+                        &larr; Back
+                    </button>
+
+                    <button type="button"
+                            class="btn primary-button"
+                            onclick="validateIncidentDetails()">
+                        Continue to Evidence &rarr;
+                    </button>
+
+                </div>
+
+            </div>
+
+
+            <!-- STEP 5: EVIDENCE -->
+            @await Html.PartialAsync("_EvidenceStep")
+
+
+            <!-- STEP 6: REVIEW AND SUBMIT -->
+            @await Html.PartialAsync("_ReviewStep")
+
+        </form>
+
+    </div>
+</section>
+
+
+@section Scripts {
+
+    <script src="~/js/report-workflow.js" asp-append-version="true"></script>
+
+}

@@ -1,0 +1,112 @@
+﻿@{
+    ViewData["Title"] = "Privacy & Security";
+}
+
+<section class="page-header">
+    <div class="container">
+        <span class="eyebrow">PRIVACY &amp; SECURITY</span>
+        <h1>Responsible handling of incident information.</h1>
+        <p>
+            CYBERTRACE is an independent community reporting and management prototype.
+            This page explains what information is collected, how evidence is handled,
+            and the current limitations of this pilot.
+        </p>
+    </div>
+</section>
+
+<section class="intro-section">
+    <div class="container">
+        <div class="report-notice mb-4">
+            <strong>Important Notice</strong>
+            <p>
+                CYBERTRACE is an independent educational community prototype—not an official police reporting portal,
+                FIR filing service, or government/CERT-In platform. Do not submit passwords, OTPs, PINs, CVVs,
+                recovery codes, or full card/bank account numbers.
+            </p>
+        </div>
+
+        <div class="row g-4">
+            <div class="col-lg-6">
+                <div class="cyber-card h-100">
+                    <span class="eyebrow">DATA MINIMIZATION</span>
+                    <h2 class="h5 fw-bold mt-2 mb-3">What information may be collected</h2>
+                    <ul class="text-muted mb-0 ps-3">
+                        <li class="mb-2"><strong>Incident details:</strong> Categories, date/time, platform involved, description, timeline entries, impact, and actions already taken.</li>
+                        <li class="mb-2"><strong>Optional contact details:</strong> If you choose contact-based reporting, you may optionally share a name, email, or phone number. Anonymous reporting requires no personal contact information.</li>
+                        <li class="mb-0"><strong>Supporting evidence:</strong> Files you choose to upload (JPG, JPEG, PNG, WEBP, PDF, TXT, or MP4) and optional descriptions.</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="col-lg-6">
+                <div class="cyber-card h-100">
+                    <span class="eyebrow">PURPOSE</span>
+                    <h2 class="h5 fw-bold mt-2 mb-3">Why information is collected</h2>
+                    <p class="text-muted">
+                        Information is collected solely to document the reported cyber incident in a structured
+                        format so authorised community reviewers can understand what occurred, assess impact,
+                        and record appropriate guidance or status updates.
+                    </p>
+                    <p class="text-muted mb-0">
+                        We do not use submitted incident data for advertising, profiling, or third-party marketing.
+                    </p>
+                </div>
+            </div>
+
+            <div class="col-lg-6">
+                <div class="cyber-card h-100">
+                    <span class="eyebrow">EVIDENCE INTEGRITY</span>
+                    <h2 class="h5 fw-bold mt-2 mb-3">How uploaded evidence is handled</h2>
+                    <ul class="text-muted mb-0 ps-3">
+                        <li class="mb-2"><strong>Stored outside public web folders:</strong> Uploaded files are never placed in <code>wwwroot</code> and cannot be accessed directly via a public URL.</li>
+                        <li class="mb-2"><strong>Server-side validation:</strong> File types, file signatures, and size limits are checked on the server; uploaded files are never executed.</li>
+                        <li class="mb-0">
+                            <strong>SHA-256 hashing:</strong> A SHA-256 hash is computed and stored for each file.
+                            <em>A hash helps detect whether a file has changed after upload, but it does not prove that the original file is authentic or unaltered prior to submission.</em>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="col-lg-6">
+                <div class="cyber-card h-100">
+                    <span class="eyebrow">ACCESS CONTROL</span>
+                    <h2 class="h5 fw-bold mt-2 mb-3">Who may access submitted information</h2>
+                    <ul class="text-muted mb-0 ps-3">
+                        <li class="mb-2"><strong>Authorised officers only:</strong> Full report details, contact information (if provided), internal notes, and evidence files are accessible only to authenticated officers via protected server-side endpoints.</li>
+                        <li class="mb-2"><strong>Audit logging:</strong> Important officer actions (such as viewing evidence or updating status) are recorded in an internal audit log.</li>
+                        <li class="mb-0"><strong>Public tracking privacy:</strong> Public report tracking never exposes private reporter contact details, uploaded evidence, or internal officer notes.</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="col-lg-6">
+                <div class="cyber-card h-100">
+                    <span class="eyebrow">TRACKING MECHANISM</span>
+                    <h2 class="h5 fw-bold mt-2 mb-3">How report tracking works</h2>
+                    <p class="text-muted">
+                        When a report is submitted, CYBERTRACE generates both a unique <strong>Report Reference Number</strong>
+                        and a separate <strong>Verification Code</strong>. Both values are required to view the report's
+                        current status and public status history.
+                    </p>
+                    <p class="text-muted mb-0">
+                        This allows anonymous reporters to track their reports without creating an account,
+                        while preventing others from looking up a report using only a guessable reference ID.
+                    </p>
+                </div>
+            </div>
+
+            <div class="col-lg-6">
+                <div class="cyber-card h-100">
+                    <span class="eyebrow">PROTOTYPE LIMITATIONS</span>
+                    <h2 class="h5 fw-bold mt-2 mb-3">Limitations of this pilot</h2>
+                    <ul class="text-muted mb-0 ps-3">
+                        <li class="mb-2">This application is an educational pilot prototype using local database storage (SQLite) and local file storage.</li>
+                        <li class="mb-2">It does not claim formal security certifications, legal compliance approvals, or automated threat/AI analysis.</li>
+                        <li class="mb-0">For production deployment, HTTPS, external secret management, regular backups, and institutional governance policies are required.</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>

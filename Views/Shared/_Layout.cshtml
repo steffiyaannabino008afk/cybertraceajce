@@ -1,0 +1,119 @@
+﻿@{
+    var currentController = ViewContext.RouteData.Values["controller"]?.ToString() ?? "";
+    var currentAction = ViewContext.RouteData.Values["action"]?.ToString() ?? "";
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - CYBERTRACE</title>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/CYBERTRACE.styles.css" asp-append-version="true" />
+</head>
+
+<body class="d-flex flex-column min-vh-100">
+    <header class="main-header">
+        <nav class="navbar navbar-expand-lg" aria-label="Primary navigation">
+            <div class="container">
+                <a class="navbar-brand brand" asp-controller="Home" asp-action="Index">
+                    <span class="brand-icon" aria-hidden="true">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+                            <path d="M9 12l2 2 4-4"/>
+                        </svg>
+                    </span>
+                    <span>CYBERTRACE</span>
+                </a>
+
+                <button class="navbar-toggler" type="button"
+                        data-bs-toggle="collapse"
+                        data-bs-target="#mainNavigation"
+                        aria-controls="mainNavigation"
+                        aria-expanded="false"
+                        aria-label="Toggle navigation">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+
+                <div class="collapse navbar-collapse" id="mainNavigation">
+                    <ul class="navbar-nav ms-auto align-items-lg-center">
+                        <li class="nav-item">
+                            <a class="nav-link @(currentController == "Home" && currentAction == "Index" ? "active" : "")"
+                               asp-controller="Home" asp-action="Index">Home</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link @(currentController == "Home" && currentAction == "About" ? "active" : "")"
+                               asp-controller="Home" asp-action="About">About</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link @(currentController == "Report" ? "active" : "")"
+                               asp-controller="Report" asp-action="Index">Report Incident</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link @(currentController == "Tracking" ? "active" : "")"
+                               asp-controller="Tracking" asp-action="Index">Track Report</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link @(currentController == "Home" && currentAction == "Privacy" ? "active" : "")"
+                               asp-controller="Home" asp-action="Privacy">Privacy &amp; Security</a>
+                        </li>
+                        <li class="nav-item ms-lg-3 mt-2 mt-lg-0">
+                            <a class="btn officer-button" asp-controller="Officer" asp-action="Login">
+                                Officer Login
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <main class="flex-grow-1">
+        @RenderBody()
+    </main>
+
+    <footer class="site-footer">
+        <div class="container">
+            <div class="row gy-4 align-items-start">
+                <div class="col-md-5">
+                    <a class="footer-brand" asp-controller="Home" asp-action="Index">CYBERTRACE</a>
+                    <p class="mt-2 mb-1">
+                        Cyber Incident Reporting &amp; Evidence Management System.
+                    </p>
+                    <p class="mb-0">
+                        An educational community-based pilot helping students and staff document cyber incidents responsibly.
+                    </p>
+                </div>
+
+                <div class="col-md-3">
+                    <h4 class="footer-heading">Navigation</h4>
+                    <ul class="footer-nav-list">
+                        <li><a asp-controller="Home" asp-action="Index">Home</a></li>
+                        <li><a asp-controller="Home" asp-action="About">About CYBERTRACE</a></li>
+                        <li><a asp-controller="Report" asp-action="Index">Report an Incident</a></li>
+                        <li><a asp-controller="Tracking" asp-action="Index">Track a Report</a></li>
+                        <li><a asp-controller="Home" asp-action="Privacy">Privacy &amp; Security</a></li>
+                    </ul>
+                </div>
+
+                <div class="col-md-4">
+                    <h4 class="footer-heading">Pilot Support Contact</h4>
+                    <p class="mb-1">Community Desk (Placeholder): support@cybertrace-pilot.example</p>
+                    <p class="mb-0">For urgent emergencies or formal legal complaints, contact your local authorities directly.</p>
+                </div>
+            </div>
+
+            <div class="footer-bottom mt-4">
+                <p>&copy; 2026 CYBERTRACE. Independent community incident documentation pilot.</p>
+                <p>CYBERTRACE is not affiliated with, approved by, or operated by law enforcement, CERT-In, or any government agency.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>
